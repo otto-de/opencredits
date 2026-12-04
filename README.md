@@ -167,9 +167,9 @@ each repository runs `opencredits scan` and uploads
 3. **Store credentials**: the App ID as the variable `OPENCREDITS_GITHUB_APP_ID`
    and the private key as the secret `OPENCREDITS_GITHUB_APP_PRIVATE_KEY`.
 
-Review `audit-summary.md` after the first run: it lists excluded repositories
-with reasons, failures, policy findings and packages whose notice may be
-incomplete.
+Review `audit-summary.md` after the first run: it includes aggregate repository
+counts, policy findings and packages whose notice may be incomplete. Repository
+names and failure details remain in the internal `audit-report.json`.
 
 ## Commands
 
@@ -204,7 +204,7 @@ blocked the result, `4` the license policy blocked it.
 | `opencredits-data/dataset.json` | Internal | Deduplicated packages with versions, repositories and quality flags. This is also the fragment `merge` consumes. |
 | `opencredits-data/sbom.spdx.json` | Internal | SPDX 2.3 document for other compliance tools |
 | `opencredits-data/audit-report.json` | Internal | Repository decisions, failures, policy findings, packages needing review |
-| `opencredits-data/audit-summary.md` | Internal | Human-readable summary, also added to the GitHub job summary |
+| `opencredits-data/audit-summary.md` | Summary | Human-readable aggregate summary, also added to the GitHub job summary; it omits repository names and failure details |
 
 > **Never publish `opencredits-data`.** It names internal repositories.
 

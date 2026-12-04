@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2026 OpenCredits contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { readFile, stat } from 'node:fs/promises';
+import { open } from 'node:fs/promises';
 import { join } from 'node:path';
 import { log } from '../util/log.js';
 import { npmPurl } from '../util/purl.js';
@@ -98,16 +98,21 @@ export const npmExtractor: Extractor = {
     const results: ExtractedDependency[] = [];
     for (const manifestPath of lockfiles) {
       const full = join(rootDir, manifestPath);
-      if ((await stat(full)).size > MAX_LOCKFILE_BYTES) {
-        log.warn('Skipping oversized lockfile', { manifestPath });
-        continue;
-      }
       let parsed: unknown;
+      const file = await open(full, 'r');
       try {
-        parsed = JSON.parse(await readFile(full, 'utf8'));
-      } catch {
-        log.warn('Skipping unparsable lockfile', { manifestPath });
-        continue;
+        if ((await file.stat()).size > MAX_LOCKFILE_BYTES) {
+          log.warn('Skipping oversized lockfile', { manifestPath });
+          continue;
+        }
+        try {
+          parsed = JSON.parse(await file.readFile('utf8'));
+        } catch {
+          log.warn('Skipping unparsable lockfile', { manifestPath });
+          continue;
+        }
+      } finally {
+        await file.close();
       }
       for (const pkg of parseNpmLockfile(parsed, context.includeDevDependencies)) {
         const record: ExtractedDependency = {

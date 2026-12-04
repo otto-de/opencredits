@@ -108,7 +108,7 @@ async function resolveRepos(
       try {
         repos.push(await api.getRepo(fullName));
       } catch (error) {
-        log.error('Could not read repository', { repository: fullName, error: errorMessage(error) });
+        log.error('Could not read repository');
         failures.push(failure(fullName, error));
       }
     }
@@ -120,7 +120,7 @@ async function resolveRepos(
     try {
       repos.push(...(await api.listOrganizationRepos(organization)));
     } catch (error) {
-      log.error('Could not list repositories', { organization, error: errorMessage(error) });
+      log.error('Could not list repositories');
       failures.push(failure(`${organization}/*`, error));
     }
   }
@@ -146,7 +146,7 @@ async function scanGitHub(
         : { relevant: true, reasons: ['Listed in source.repositories'], headSha: await api.getBranchHeadSha(repo) };
       base.reasons = decision.reasons;
       if (!decision.relevant || decision.headSha === null) {
-        log.info('Repository excluded', { repository: repo.fullName, reasons: decision.reasons });
+        log.info('Repository excluded');
         return base;
       }
       base.commitSha = decision.headSha;
@@ -167,14 +167,14 @@ async function scanGitHub(
         maxStreamBytes: config.extraction.maxExtractedBytes * 2,
         ...(config.extraction.mode === 'manifests' ? { filter: isManifestPath } : {}),
       });
-      log.debug('Extracted archive', { repository: repo.fullName, files: extracted.files, skipped: extracted.skipped.length });
+      log.debug('Extracted archive', { files: extracted.files, skipped: extracted.skipped.length });
 
       const { records: found, used } = await runner.run(workDir, repo.fullName);
       records.push(...found);
-      log.info('Repository scanned', { repository: repo.fullName, packages: found.length });
+      log.info('Repository scanned', { packages: found.length });
       return { ...base, status: 'scanned', packageCount: found.length, extractors: used };
     } catch (error) {
-      log.error('Repository scan failed', { repository: repo.fullName, error: errorMessage(error) });
+      log.error('Repository scan failed');
       return { ...base, status: 'failed', error: errorMessage(error) };
     } finally {
       if (workDir !== null) await rm(workDir, { recursive: true, force: true });

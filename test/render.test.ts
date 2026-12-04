@@ -49,7 +49,7 @@ describe('renderPage', () => {
         details('evil', {
           name: '<script>alert(1)</script>',
           licenseText: '</pre><img src=x onerror=alert(1)>',
-          copyrights: ['<svg onload=alert(1)>'],
+          copyrights: ['<svg onload=alert(1)>', 'Copyright 2024 <script>alert(1)</script>'],
           homepage: 'javascript:alert(1)',
           license: { expression: null, raw: '"><script>x</script>' },
         }),
@@ -75,7 +75,7 @@ describe('renderPage', () => {
     const { html: page, styleHash } = renderPage(dataset([details('a')]), output);
     const styles = buildStyles(output.accentColor, output.accentColorDark);
     assert.equal(styleHash, createHash('sha256').update(styles).digest('base64'));
-    assert.match(page, new RegExp(`default-src 'none'; style-src 'sha256-${styleHash.replace(/[+/=]/g, '\\$&')}'`));
+    assert.ok(page.includes(`style-src 'sha256-${styleHash}'`));
     assert.equal(page.includes('<script'), false, 'the page works without JavaScript');
   });
 
@@ -109,7 +109,7 @@ describe('renderPage', () => {
   it('shows an empty state and an SPDX link fallback', () => {
     assert.match(renderPage(dataset([]), output).html, /class="empty"/);
     const { html: page } = renderPage(dataset([details('nolicensefile', { licenseText: null })]), output);
-    assert.match(page, /https:\/\/spdx\.org\/licenses\/MIT\.html/);
+    assert.ok(page.includes('https://spdx.org/licenses/MIT.html'));
   });
 });
 

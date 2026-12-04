@@ -90,7 +90,7 @@ export function buildAuditReport(
 }
 
 function cell(value: string): string {
-  return value.replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
+  return value.replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
 }
 
 export function auditToMarkdown(report: AuditReport): string {
@@ -117,16 +117,12 @@ export function auditToMarkdown(report: AuditReport): string {
   ];
   if (report.sources.length > 0) {
     lines.push('### Merged datasets', '', '| Source | Generated | Packages |', '| --- | --- | ---: |');
-    for (const source of report.sources) lines.push(`| ${cell(source.origin)} | ${cell(source.generatedAt)} | ${source.packages} |`);
+    for (const [index, source] of report.sources.entries()) {
+      lines.push(`| Dataset ${index + 1} | ${cell(source.generatedAt)} | ${source.packages} |`);
+    }
     lines.push('');
   }
   if (report.policy !== null) lines.push(...policyLines(report.policy));
-  const failed = report.repositories.filter((repo) => repo.status === 'failed');
-  if (failed.length > 0) {
-    lines.push('### Failed repositories', '', '| Repository | Error |', '| --- | --- |');
-    for (const repo of failed) lines.push(`| ${cell(repo.repository)} | ${cell(repo.error ?? '')} |`);
-    lines.push('');
-  }
   if (report.review.length > 0) {
     lines.push('### Packages needing review', '', '| Package | Flags |', '| --- | --- |');
     for (const item of report.review.slice(0, 100)) lines.push(`| ${cell(item.name)} | ${item.flags.join(', ')} |`);

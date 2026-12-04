@@ -206,9 +206,12 @@ describe('reports', () => {
   it('lists packages needing review and escapes markdown tables', () => {
     const audit = buildAuditReport(new Date(), new Date(), [
       { repository: 'org/bad|repo', status: 'failed', reasons: [], commitSha: null, packageCount: 0, extractors: [], error: 'HTTP 500' },
-    ], dataset.packages, []);
+    ], dataset.packages, ['warn\\|injected\nline']);
     assert.equal(audit.summary.packagesNeedingReview, 1);
-    assert.match(auditToMarkdown(audit), /org\/bad\\\|repo/);
+    const markdown = auditToMarkdown(audit);
+    assert.doesNotMatch(markdown, /org\/bad\|repo|HTTP 500/);
+    assert.match(markdown, /\| Repositories failed \| 1 \|/);
+    assert.ok(markdown.includes(String.raw`> warn\\\|injected line`));
   });
 
   it('exports an SPDX 2.3 document', () => {

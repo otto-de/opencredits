@@ -90,7 +90,7 @@ export function createHttpClient(defaults: Partial<typeof DEFAULTS> = {}): HttpC
             throw new HttpError(response.status, url);
           }
           const delay = wait ?? backoff * 2 ** attempt + Math.floor(Math.random() * backoff);
-          log.warn('Retrying HTTP request', { url: stripQuery(url), status: response.status, delayMs: delay });
+          log.warn('Retrying HTTP request', { status: response.status, delayMs: delay });
           await sleep(delay);
           continue;
         }

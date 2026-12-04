@@ -227,7 +227,9 @@ describe('merge command', () => {
     };
     assert.deepEqual(audit.sources.map((source) => source.origin.split('/').pop()), ['app.json', 'web.json']);
     assert.deepEqual(audit.policy.blocking.map((finding) => finding.name), ['gpl-lib']);
-    assert.match(await readFile(join(dataDir, 'audit-summary.md'), 'utf8'), /### Merged datasets/);
+    const summary = await readFile(join(dataDir, 'audit-summary.md'), 'utf8');
+    assert.match(summary, /### Merged datasets/);
+    assert.doesNotMatch(summary, /app\.json|web\.json/);
   });
 
   it('reports when no inputs are given or nothing matches', async () => {
