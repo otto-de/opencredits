@@ -6,9 +6,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
+import fc from 'fast-check';
 import { aggregatePackages, compareVersions } from '../src/aggregate/aggregate.js';
 import { applyCurations, loadCurations } from '../src/enrich/curations.js';
-import { extractCopyrights, normalizeDeclaredLicense, normalizeLicenseExpression, singleSpdxId } from '../src/enrich/license.js';
+import { extractCopyrights, normalizeDeclaredLicense, normalizeLicenseExpression, singleSpdxId, stripEmails } from '../src/enrich/license.js';
 import { repositoryUrl, toSafeHttpUrl } from '../src/enrich/urls.js';
 import type { Dataset, PackageDetails } from '../src/model.js';
 import { auditToMarkdown, buildAuditReport, checkPublishGuard, datasetToSpdx } from '../src/report/report.js';
@@ -76,6 +77,28 @@ describe('extractCopyrights', () => {
     ].join('\n');
     assert.deepEqual(extractCopyrights(text, { stripEmails: true }), ['Copyright (c) 2014-2024 Jane Doe', 'Copyright 2019 Example GmbH']);
     assert.deepEqual(extractCopyrights(text, { stripEmails: false })[0], 'Copyright (c) 2014-2024 Jane Doe <jane@example.com>');
+  });
+
+  it('removes addresses exposed by removing another address', () => {
+    const text = 'Copyright 2024 Jane <alice@exa<b@c.de>mple.com>';
+    assert.equal(stripEmails(text), 'Copyright 2024 Jane');
+    assert.deepEqual(extractCopyrights(text, { stripEmails: true }), ['Copyright 2024 Jane']);
+    assert.deepEqual(extractCopyrights(text, { stripEmails: false }), [text]);
+  });
+
+  it('removes generated nested addresses and is idempotent', () => {
+    const domainPart = fc.stringMatching(/^[a-z]{1,12}$/);
+    fc.assert(
+      fc.property(domainPart, domainPart, (left, right) => {
+        const text = `Copyright 2024 Jane <alice@${left}<b@c.de>${right}.com>`;
+        assert.equal(stripEmails(text), 'Copyright 2024 Jane');
+      }),
+      { numRuns: 1000 },
+    );
+    fc.assert(fc.property(fc.string(), (text) => {
+      const stripped = stripEmails(text);
+      assert.equal(stripEmails(stripped), stripped);
+    }), { numRuns: 1000 });
   });
 });
 

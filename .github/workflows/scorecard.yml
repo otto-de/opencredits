@@ -29,13 +29,11 @@ jobs:
       # Lets Scorecard and upload-sarif read this repository's workflow runs.
       actions: read
     steps:
-      - uses: actions/checkout@v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # ossf/scorecard-action publishes no floating major tag such as "v2",
-      # only full versions, so this reference must name one.
-      - uses: ossf/scorecard-action@v2.6.0
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
         with:
           results_file: results.sarif
           results_format: sarif
@@ -45,7 +43,7 @@ jobs:
       # Keeps the run green if code scanning is not enabled yet. Publishing the
       # score already happened in the step above, so the badge does not depend
       # on this upload succeeding.
-      - uses: github/codeql-action/upload-sarif@v4.39.6
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         continue-on-error: true
         with:
           sarif_file: results.sarif

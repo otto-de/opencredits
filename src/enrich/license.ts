@@ -192,7 +192,14 @@ const TEMPLATE_HINTS = [
 ];
 
 export function stripEmails(text: string): string {
-  return text.replace(EMAIL, '').replace(/\s{2,}/g, ' ').replace(/[\s,]+$/, '').trim();
+  // Repeat until stable so removing one address cannot join the surrounding text into a new one.
+  let previous: string;
+  let result = text;
+  do {
+    previous = result;
+    result = result.replace(EMAIL, '');
+  } while (result !== previous);
+  return result.replace(/\s{2,}/g, ' ').replace(/[\s,]+$/, '').trim();
 }
 
 /** Extracts copyright statements from license or notice text. */
